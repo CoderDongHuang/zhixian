@@ -3,6 +3,26 @@ import { login, resetFixtures } from "./helpers";
 
 test.beforeEach(async ({ request }) => { await resetFixtures(request); });
 
+test("adding research material waits for collection loading", async ({ page }) => {
+  await login(page);
+  let releaseCollections!: () => void;
+  const loaded = new Promise<void>(resolve => { releaseCollections = resolve; });
+  await page.route("**/api/research/collections", async route => {
+    await loaded;
+    await route.fulfill({ json: { collections: [{ id: "delayed-collection", title: "延迟加载专题" }] } });
+  });
+  await page.route("**/api/research/collections/delayed-collection/items", route => route.fulfill({ json: { ok: true } }));
+  await page.goto("/entities/e2e-entity-a");
+  await page.getByRole("button", { name: "加入研究专题", exact: true }).click();
+  const add = page.getByRole("button", { name: "添加", exact: true });
+  await expect(add).toBeDisabled();
+  releaseCollections();
+  await expect(add).toBeEnabled();
+  await expect(page.getByLabel("研究专题", { exact: true })).toHaveValue("delayed-collection");
+  await add.click();
+  await expect(page.getByText("已加入研究专题", { exact: true })).toBeVisible();
+});
+
 test("trusted research workbench covers subscriptions, evidence, collections, timeline, sharing, and corrections", async ({ page, browser }) => {
   await login(page);
 

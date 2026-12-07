@@ -5,6 +5,7 @@
     "mobile-app"
   ],
   "version": "0.4.0-rc.1",
+  "engines": { "node": ">=22" },
   "overrides": {
     "@expo/plist": {
       "@xmldom/xmldom": "0.8.15"
@@ -16,6 +17,13 @@
     "expo-constants": "18.0.14",
     "expo-file-system": "19.0.24",
     "fast-uri": "3.1.8",
+    "cross-spawn": "7.1.2",
+    "node-forge": "1.4.4",
+    "decode-uri-component": "0.5.1",
+    "tar": "8.1.4",
+    "ws@^6.2.3": "6.2.7",
+    "ws@^7.5.1": "7.5.14",
+    "ws@^8.0.0": "8.23.1",
     "metro": "0.83.8",
     "metro-babel-transformer": "0.83.8",
     "metro-cache": "0.83.8",
@@ -51,6 +59,7 @@
     "test:research-execution": "node --experimental-strip-types --test tests/research-execution.test.ts",
     "test:e2e": "playwright test",
     "test:install": "playwright test --config playwright.install.config.ts",
+    "test:desktop-recovery": "playwright test --config playwright.desktop.config.ts",
     "test:performance": "node tests/performance.mjs",
     "test:push": "node --test tests/push-delivery.test.mjs",
     "test:receipts": "node --test tests/expo-receipts.test.mjs",

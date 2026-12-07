@@ -24,9 +24,14 @@ export default function LoginPage() {
       if (mode === "code" && step === "request") { setStep("verify"); setMessage("验证码已发送，有效期 10 分钟"); }
       else {
         const next = new URLSearchParams(window.location.search).get("next");
-        // Only navigate within this origin, including when a next value is crafted.
-        const target = next ? new URL(next, window.location.origin) : null;
-        router.push(target?.origin === window.location.origin ? `${target.pathname}${target.search}${target.hash}` : "/onboarding");
+        let destination = "/onboarding";
+        try {
+          const target = new URL(next || destination, window.location.origin);
+          if (target.origin === window.location.origin) destination = `${target.pathname}${target.search}${target.hash}`;
+        } catch {
+          // A malformed return address still completes login at the default page.
+        }
+        router.push(destination);
         router.refresh();
       }
     } catch {

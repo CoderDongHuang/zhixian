@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+for (const [next, expected] of [
+  ["http://[", "/onboarding"],
+  ["https://example.com/account", "/onboarding"],
+  ["//example.com/account", "/onboarding"],
+  ["/privacy?from=login#details", "/privacy?from=login#details"],
+] as const) {
+  test(`successful login handles return address ${next}`, async ({ page }) => {
+    await page.goto(`/login?next=${encodeURIComponent(next)}`);
+    await page.route("**/api/auth/password", route => route.fulfill({ json: { ok: true } }));
+    // Stop after observing the intended navigation, without querying the DB.
+    await page.route(url => url.pathname === expected.split(/[?#]/)[0], route => route.fulfill({ contentType: "text/html", body: "<h1>登录后页面</h1>" }));
+    await page.getByRole("button", { name: "密码登录", exact: true }).click();
+    await page.getByLabel("邮箱", { exact: true }).fill("desktop@example.com");
+    await page.getByLabel("密码", { exact: true }).fill("Local-test-password");
+    await page.locator('form button[type="submit"]').click();
+    await expect(page).toHaveURL(new URL(expected, page.url()).href);
+  });
+}
+
 for (const stage of ["request", "verify"] as const) {
   for (const failure of ["network", "non-json"] as const) {
     test(`login recovers from ${stage} ${failure} failure`, async ({ page }) => {

@@ -70,6 +70,7 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:configuration
       - run: npm run build
+      - run: npm run test:desktop-recovery
       - run: npm run test:auth-http
       - run: npm run test:operations:http
       - run: npm run test:e2e
