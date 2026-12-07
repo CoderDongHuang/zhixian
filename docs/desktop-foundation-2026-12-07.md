@@ -4,7 +4,7 @@
 
 ## 当前进度
 
-代码修复和本机基础检查已完成，最终浏览器回归与 GitHub 检查正在执行。生产配置补齐、真实账号业务验收、Windows 系统安装验收继续列入后续任务。
+代码修复和本机基础检查已完成，最终 Edge 回归 140/140，GitHub 检查正在执行。生产配置补齐、真实账号业务验收、Windows 系统安装验收继续列入后续任务。
 
 | 工作 | 状态 | 结果 |
 | --- | --- | --- |
@@ -13,8 +13,8 @@
 | 登录返回地址 | 已修复并通过专项 | 畸形 URL 和站外 URL 回到 onboarding，同源路径保留查询参数与锚点 |
 | 页面健康判断 | 已修复并通过测试 | 自定义错误页面带检测标记，HTTP 200 的异常页面仍判为不可用 |
 | 安全依赖 | 已升级并通过本机审计 | 严重 0、高危 0、中危 47；中危处理继续列入待办 |
-| 完整 Edge 回归 | 最终复验进行中 | 安全升级前 138/138，通过桌面与窄屏浏览器视口；升级后重新运行 |
-| GitHub | 待推送和检查 | 本批使用 codex/desktop-foundation 分支 |
+| 完整 Edge 回归 | 已完成 | 最终 140/140，桌面与窄屏视口，包含延迟专题加载回归 |
+| GitHub | 已推送，检查和合并待完成 | 本批使用 codex/desktop-foundation 分支，[PR #23](https://github.com/CoderDongHuang/zhixian/pull/23) |
 | 生产配置及真实业务 | 待验收 | 本机原有站点配置预检 BLOCKED，详见下文 |
 
 ## 复现与处理
@@ -63,7 +63,7 @@
 | npm run test:unit | 249/249，跳过 0 |
 | npm run test:configuration | 13/13，包含实际数据库只读检查 |
 | npm run test:desktop-recovery | 安全升级后 20/20 |
-| npm run test:e2e | 最终结果待记录 |
+| npm run test:e2e | 最终 140/140，5 分钟 |
 | npm run test:auth-http | 1/1，真实 HTTP 验证，无测试身份绕过 |
 | npm run test:operations:http | 1/1 |
 | npm run audit:prod | 通过，严重 0、高危 0、中危 47 |
@@ -88,4 +88,4 @@
 
 ## GitHub 交付
 
-提交、PR、CI 与合并结果待执行后补充。
+实现提交 `7ad6cf5` 已推送至 [PR #23](https://github.com/CoderDongHuang/zhixian/pull/23)，GitHub CI 和预览部署结果正在核验。合并完成后更新本节。
