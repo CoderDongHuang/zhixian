@@ -23,9 +23,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const correct = submitted.length === expected.length && [...submitted].sort().every((value, index) => value === [...expected].sort()[index]);
   const now = new Date();
   const schedule = nextReviewSchedule({ correct, repetition: review.repetition, intervalDays: review.intervalDays, easeFactor: review.easeFactor }, now);
-  await prisma.$transaction([
-    prisma.learningReview.update({ where: { id }, data: { ...schedule, lastReviewedAt: now } }),
-    prisma.syncChange.create({ data: { userId: user.id, resource: "learning_review", resourceId: id, value: { correct, dueAt: schedule.dueAt.toISOString(), resolved: Boolean(schedule.resolvedAt) } as Prisma.InputJsonValue } }),
-  ]);
+  const saved = await prisma.$transaction(async (tx) => {
+    const updated = await tx.learningReview.updateMany({ where: { id, userId: user.id, dueAt: review.dueAt, lastReviewedAt: review.lastReviewedAt }, data: { ...schedule, lastReviewedAt: now } });
+    if (!updated.count) return false;
+    await tx.syncChange.create({ data: { userId: user.id, resource: "learning_review", resourceId: id, value: { correct, dueAt: schedule.dueAt.toISOString(), resolved: Boolean(schedule.resolvedAt) } as Prisma.InputJsonValue } });
+    return true;
+  });
+  if (!saved) return NextResponse.json({ error: "复习记录已更新，请刷新查看" }, { status: 409 });
   return NextResponse.json({ correct, explanation: correct ? "回答正确，复习间隔已延长。" : "回答有误，明天会再次安排。", nextDueAt: schedule.dueAt, resolved: Boolean(schedule.resolvedAt) });
 }
