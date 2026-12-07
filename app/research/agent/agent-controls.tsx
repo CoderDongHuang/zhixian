@@ -21,12 +21,15 @@ export function AgentTaskCreator({ collections }: { collections: CollectionOptio
     setTargetB(items[1] ? `${items[1].targetType}:${items[1].targetId}` : "");
   }
   async function create(formData: FormData) {
+    if (submitting) return;
     setSubmitting(true); setMessage("");
-    const response = await fetch("/api/research/agent/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ collectionId: formData.get("collectionId"), mode: formData.get("mode"), question: formData.get("question"), targetKeys: mode === "COMPARE" ? [formData.get("targetA"), formData.get("targetB")] : [] }) });
-    const data = await response.json().catch(() => null);
-    setSubmitting(false);
-    if (!response.ok) return setMessage(data?.error || "创建任务失败");
-    window.location.assign(`/research/agent?task=${encodeURIComponent(data.task.id)}`);
+    try {
+      const response = await fetch("/api/research/agent/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ collectionId: formData.get("collectionId"), mode: formData.get("mode"), question: formData.get("question"), targetKeys: mode === "COMPARE" ? [formData.get("targetA"), formData.get("targetB")] : [] }) });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) return setMessage(data?.error || "创建任务失败");
+      window.location.assign(`/research/agent?task=${encodeURIComponent(data.task.id)}`);
+    } catch { setMessage("创建结果尚未确认，请刷新查看任务记录后再创建"); }
+    finally { setSubmitting(false); }
   }
   if (!collections.length) return <p className="empty-state">请先在研究工作台创建专题并加入事件、实体或简报。</p>;
   return <form className="agent-create" onSubmit={(event) => { event.preventDefault(); void create(new FormData(event.currentTarget)); }}>
@@ -47,12 +50,15 @@ export function AgentTaskActions({ taskId, status, retryable = false }: { taskId
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   async function run(action: "confirm" | "cancel" | "retry") {
+    if (pending) return;
     setPending(true); setMessage("");
-    const response = await fetch(`/api/research/agent/tasks/${encodeURIComponent(taskId)}/${action}`, { method: "POST" });
-    const data = await response.json().catch(() => null);
-    setPending(false);
-    if (!response.ok) return setMessage(data?.error || "操作失败");
-    window.location.reload();
+    try {
+      const response = await fetch(`/api/research/agent/tasks/${encodeURIComponent(taskId)}/${action}`, { method: "POST" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) return setMessage(data?.error || "操作失败");
+      window.location.reload();
+    } catch { setMessage("操作结果尚未确认，请刷新查看任务状态后重试"); }
+    finally { setPending(false); }
   }
   return <div className="agent-actions">
     {status === "AWAITING_CONFIRMATION" && <><button type="button" disabled={pending} onClick={() => run("confirm")}>{pending ? "正在生成报告" : "确认并生成报告"}</button><button className="secondary" type="button" disabled={pending} onClick={() => run("cancel")}>取消任务</button></>}
