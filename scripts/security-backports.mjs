@@ -20,11 +20,16 @@ export const backports = [{
       ["stringify(child)", "stringify(child, {}, depth + 1)"]],
   },
 }, {
-  name: "node-forge", version: "1.4.0", source: 1240912,
-  original: "844b0c1402210f4d6d65ac0faceffa2f96f13c705ff284f1a527efa1a50f2d1d",
-  patched: "10034d90cf080bafe171306d73f7a4d5aaad319d95a99a536e3964b46c06fa05",
+  // Keep query-string 7's CommonJS callable API while using the upstream 0.5.1 decoder.
+  name: "decode-uri-component", version: "0.5.1", source: 1243857,
+  original: "a2a674c3c267761d0c18a41255f9945c80afe0380e66ff4425d6d96dc5003a0b",
+  patched: "7976356a457136138b34fbc51f79e7e087596b07ab5e0e1ee63f08ff77ab8e55",
   changes: {
-    "lib/rsa.js": [["            obj.value.length !== 2) {", "            obj.value.length !== 2 ||\n            obj.value[0].value.length !==\n              (('parameters' in capture) ? 2 : 1)) {"]],
+    "index.js": [
+      ["export default function decodeUriComponent(encodedURI) {", "module.exports = function decodeUriComponent(encodedURI) {"],
+      ["\t\t// Try the built in decoder first", "\t\tencodedURI = encodedURI.replace(/\\+/g, ' ');\n\t\t// Try the built in decoder first"],
+    ],
+    "package.json": [['"type": "module"', '"type": "commonjs"']],
   },
 }];
 

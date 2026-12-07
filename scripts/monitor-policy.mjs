@@ -7,6 +7,7 @@ export function isPageAvailable(responseOk, body) {
     .replace(/<!--[^]*?-->/g, "").replace(/<[^>]*>/g, " ")
     .replace(/&(?:nbsp|#160);/gi, " ").replace(/\s+/g, " ");
   return !/application error\s*:\s*a (?:server|client)[- ]side exception has occurred/i.test(visible)
+    && !/data-page-error\s*=\s*["']true["']/i.test(body)
     && !/id\s*=\s*["']__next_error__["']/i.test(body);
 }
 

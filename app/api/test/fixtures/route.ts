@@ -17,7 +17,7 @@ async function allowed(request: Request) {
 async function cleanup() {
   await prisma.emailOtp.deleteMany({ where: { email: { in: ["e2e-a@example.com", "e2e-b@example.com", "e2e-admin@example.com", "e2e-native@example.com"] } } });
   const subjects = [...ids.users, "e2e-a@example.com", "e2e-b@example.com", "e2e-admin@example.com", "e2e-native@example.com"];
-  const scopes = ["otp-request-email-minute", "otp-request-email-hour", "otp-request-email-day", "otp-verify-email", "behavior-user-minute"];
+  const scopes = ["otp-request-email-minute", "otp-request-email-hour", "otp-request-email-day", "otp-verify-email", "behavior-user-minute", "account-avatar", "account-code-user-hour"];
   await prisma.authThrottle.deleteMany({ where: { key: { in: subjects.flatMap((subject) => scopes.map((scope) => hashSecret(`auth-throttle:${scope}:${subject}`))) } } });
   await prisma.securityEvent.deleteMany({ where: { subjectHash: { in: subjects.map((subject) => hashSecret(`security-subject:${subject}`)) } } });
   await prisma.trendSubject.deleteMany({ where: { slug: { in: ids.trendSlugs } } });

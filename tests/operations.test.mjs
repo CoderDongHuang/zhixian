@@ -78,6 +78,7 @@ test("monitor CLI really exits unsuccessfully on stale or unconfirmed operations
 });
 
 test("HTTP 200 streamed framework errors are unavailable without flagging ordinary articles", () => {
+  assert.equal(isPageAvailable(true, '<main data-page-error="true"><h1>页面暂时无法打开</h1></main>'), false);
   assert.equal(isPageAvailable(true, '<html id="__next_error__"><body>failed</body></html>'), false);
   assert.equal(isPageAvailable(true, '<h2>Application<!-- --> error: a client-side exception has occurred</h2>'), false);
   assert.equal(isPageAvailable(true, '<main><h1>行业观察</h1><p>如何分析 Application error 日志</p></main>'), true);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { spawnSync } from "node:child_process";
 import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +9,24 @@ import { backports, digestTree, installBackports, projectRoot, sourceTree, verif
 
 const require = createRequire(import.meta.url);
 const braces = require("braces");
+test("upstream decoder retains CommonJS, plus signs and malformed UTF-8 behavior", () => {
+  const decode = require("decode-uri-component");
+  const queryString = require("query-string");
+  for (const [encoded, expected] of [
+    ["%E7%9F%A5%E7%BA%BF", "知线"], ["a+b", "a b"],
+    ["%25%34%31", "%41"], ["%C2", "\uFFFD"], ["%E0%A4%A", "%E0%A4%A"],
+  ]) assert.equal(decode(encoded), expected);
+  assert.deepEqual({ ...queryString.parse("a+b=c+d&topic=%E7%9F%A5%E7%BA%BF") }, { "a b": "c d", topic: "知线" });
+});
+
+test("upstream decoder bounds large malformed percent-encoded runs", () => {
+  const result = spawnSync(process.execPath, ["-e", "const decode = require('decode-uri-component'); const input = '%41'.repeat(20000) + '%C2'; if (decode(input) !== 'A'.repeat(20000) + '\\uFFFD') process.exit(1);"], {
+    cwd: projectRoot, encoding: "utf8", timeout: 5000,
+  });
+  assert.equal(result.error, undefined, result.error?.message);
+  assert.equal(result.status, 0, result.stderr);
+});
+
 for (const [label, input] of [
   ["braces", "{".repeat(4000) + "a" + "}".repeat(4000)],
   ["parentheses", "(".repeat(4000) + "a" + ")".repeat(4000)],

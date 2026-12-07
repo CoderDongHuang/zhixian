@@ -33,7 +33,7 @@ export function AddToCollection({ targetType, targetId }: { targetType: "EVENT" 
     const response = await fetch(`/api/research/collections/${encodeURIComponent(collectionId)}/items`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targetType, targetId, note: formData.get("note") }) });
     setMessage(response.ok ? "已加入研究专题" : (await response.json().catch(() => null))?.error || "添加失败");
   }
-  return <div className="collection-adder"><button className="secondary" type="button" onClick={() => setOpen(!open)}>加入研究专题</button>{open && <form action={add}><select aria-label="研究专题" value={collectionId} onChange={(event) => setCollectionId(event.target.value)}><option value="">选择专题</option>{collections.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><input name="note" maxLength={4000} placeholder="添加个人笔记（可选）" /><button type="submit">添加</button></form>}{message && <small>{message}</small>}</div>;
+  return <div className="collection-adder"><button className="secondary" type="button" onClick={() => setOpen(!open)}>加入研究专题</button>{open && <form action={add}><select aria-label="研究专题" value={collectionId} onChange={(event) => setCollectionId(event.target.value)}><option value="">选择专题</option>{collections.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><input name="note" maxLength={4000} placeholder="添加个人笔记（可选）" /><button type="submit" disabled={!collectionId}>添加</button></form>}{message && <small>{message}</small>}</div>;
 }
 
 export function CreateCollection() {
