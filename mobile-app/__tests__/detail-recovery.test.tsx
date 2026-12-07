@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, renderAsync, waitFor } from "@testing-library/react-native";
 import Report from "../app/report/[id]";
 import Article from "../app/article/[id]";
 import { request } from "../src/api";
@@ -27,9 +27,9 @@ for (const [name, Component, button] of [["report", Report, "重新加载报告"
       else if (failure === "http") call.mockResolvedValueOnce({ ok: false, status: 503 });
       else call.mockResolvedValueOnce({ ok: true, json: async () => { throw new Error("响应无效"); } });
       call.mockResolvedValueOnce({ ok: true, json: async () => result });
-      const view = render(<Component />);
+      const view = await renderAsync(<Component />);
       await waitFor(() => expect(view.getByRole("button", { name: button })).toBeTruthy());
-      fireEvent.press(view.getByRole("button", { name: button }));
+      await act(async () => { fireEvent.press(view.getByRole("button", { name: button })); });
       await waitFor(() => expect(view.getByText(result.title)).toBeTruthy());
       expect(call).toHaveBeenCalledTimes(2);
     });
